@@ -1,0 +1,48 @@
+---
+- name: Deploy Cursor
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    resource_group: rg-aap-demo
+    location: eastus
+    container_group_name: aci-aap-demo
+    container_image: "ghcr.io/autm8/aap-sample:latest"
+    dns_label: "aapdemo{{ (lookup('env', 'AZURE_SUBSCRIPTION_ID') | hash('md5'))[:8] }}"
+
+  tasks:
+    - name: Ensure resource group exists
+      azure.azcollection.azure_rm_resourcegroup:
+        name: "{{ resource_group }}"
+        location: "{{ location }}"
+
+    - name: Deploy container group
+      azure.azcollection.azure_rm_containerinstance:
+        resource_group: "{{ resource_group }}"
+        name: "{{ container_group_name }}"
+        location: "{{ location }}"
+        os_type: linux
+        ip_address: public
+        dns_name_label: "{{ dns_label }}"
+        containers:
+          - name: web
+            image: "{{ container_image }}"
+            memory: 1.0
+            cpu: 1.0
+            ports:
+              - 80
+      register: aci
+
+    - name: Show public endpoint
+      ansible.builtin.debug:
+        msg: "http://{{ dns_label }}.{{ location }}.azurecontainer.io (IP: {{ aci.ip_address | default('pending') }})"
+
+    - name: Verify the app responds
+      ansible.builtin.uri:
+        url: "http://{{ dns_label }}.{{ location }}.azurecontainer.io"
+        return_content: true
+      register: health
+      retries: 12
+      delay: 10
+      until: health.status == 200
