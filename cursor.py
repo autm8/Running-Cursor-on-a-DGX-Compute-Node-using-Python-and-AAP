@@ -19,7 +19,7 @@ ssh-keygen -t rsa -b 4096 -f /network/rit/dgx/{{FOLDER}}/cursor/cursor_sshd/{{US
 
 chmod 600 /network/rit/dgx/{{FOLDER}}/cursor/cursor_sshd/{{USERNAME}}/ssh_host_rsa_key
 
-echo -e "{{id_rsa_public}}" > /network/rit/dgx/{{FOLDER}}/cursor/cursor_sshd/{{USERNAME}}/authorized_keys
+echo -e "{{ID_RSA_PUBLIC}}" > /network/rit/dgx/{{FOLDER}}/cursor/cursor_sshd/{{USERNAME}}/authorized_keys
 
 chmod 600 /network/rit/dgx/{{FOLDER}}/cursor/cursor_sshd/{{USERNAME}}/authorized_keys
 ssh-keygen -lf /network/rit/dgx/{{FOLDER}}/cursor/cursor_sshd/{{USERNAME}}/authorized_keys
