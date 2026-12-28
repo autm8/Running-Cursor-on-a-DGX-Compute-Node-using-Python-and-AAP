@@ -166,75 +166,7 @@ def run_remote_script1(client, script_text, label):
         time.sleep(1)
         print(f"Waiting for {label} output... {jobID}")
     return url
-
-
-
-# def run_remote_script2(client, script_text, label):
-#     """Upload script_text to /tmp on the server, execute it, return stdout."""
-#     username =client.get_transport().get_username()
-#     remote_path = f"auto_{label}_{int(time.time())}.sh"
-#     sftp = client.open_sftp()
-
-#     # Check if there is a model running? If so, kill it before starting a new one.
-#     _, stdout, stderr = client.exec_command(f"bash -lc 'squeue -u {username} | grep {OPENCLAW_JOB_NAME}'")
-#     print(f"Checking for existing {OPENCLAW_JOB_NAME} jobs...")
-#     commandOutput= stdout.read().decode("utf-8", errors="replace")
-#     print(f"squeue output:\n{commandOutput}")
-#     jobIDs = re.findall(r'^\s*(\d+)', commandOutput, re.MULTILINE)
-#     if jobIDs:
-#         print(f"Found existing jobs for {OPENCLAW_JOB_NAME}: {', '.join(jobIDs)}. Cancelling them...")
-#         for job in jobIDs:
-#             _, stdout, stderr = client.exec_command(f"bash -lc 'scancel {job}'")
-#             print(f"Cancelled existing job {job} for {OPENCLAW_JOB_NAME}.")
-#             print(f"Cancelled job output: {stdout.read().decode('utf-8', errors='replace')}")
-#         print("Cancelled all existing jobs...")
-#     print("Starting New Job...")
-    
-#     # create a new job for the frontend, and capture its output to get the host:port.
-
-#     try:
-#         with sftp.file(remote_path, "w") as f:
-#             f.write(script_text)
-#     finally:
-#         sftp.close()
-
-#     print(f"[remote] running {label}...")
-#     _, stdout, stderr = client.exec_command(f"bash -lc 'sbatch ~/{remote_path}'")
-#     out0 = stdout.read().decode("utf-8", errors="replace")
-#     err0 = stderr.read().decode("utf-8", errors="replace")    
-#     jobID = out0.split(' ')[-1].strip() + '.out'
-#     print(f"Submitted job {jobID} for {label}.")
-#     command = None
-
-    
-#     # check out file for command.
-#     while not command:
-#         _, stdout, stderr = client.exec_command(f"cat {jobID} | grep ssh")
-#         out0 = stdout.read().decode("utf-8", errors="replace")
-#         err0 = stderr.read().decode("utf-8", errors="replace")
-#         if len(out0.strip().split('\n')) < 2 :
-#             time.sleep(1)
-#             print(f"Waiting for {label} output... {jobID}")
-#         else:
-#             command = out0.strip().split('\n')[-1].strip()
-#     _, stdout, stderr = client.exec_command(f"rm ~/{remote_path}")
-#     finished = True
-#     while not finished:
-#         _, stdout, stderr = client.exec_command(f"cat {jobID}")
-#         if "FINAL STATUS" in stdout.read().decode("utf-8", errors="replace"):
-#             finished = True
-#         elif "Gateway process died" in stdout.read().decode("utf-8", errors="replace"):
-#             print(f"Job output:\n\n{stdout.read().decode('utf-8', errors='replace')}")
-#             print(f"Job {jobID} failed to start. Check the job output for details.")
-#             input("Press Enter to exit...")
-#             sys.exit(1)
-#         else:
-#             print(f"Waiting for {label} to finish launching gateway... {jobID}")
-#             time.sleep(1)
-#     return command
-
-
-
+  
 def run_local_and_open_browser(command, username=None, password=None):
     tokens = shlex.split(command)
 
